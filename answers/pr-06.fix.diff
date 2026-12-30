@@ -1,0 +1,57 @@
+diff --git a/orderdesk/auth.py b/orderdesk/auth.py
+index df9b21f..673b0dd 100644
+--- a/orderdesk/auth.py
++++ b/orderdesk/auth.py
+@@ -9,7 +9,7 @@ from .models import Order, User
+ ROLE_RANK = {
+     "viewer": 0,
+     "clerk": 1,
+-    "auditor": 2,
++    "auditor": 0,
+     "manager": 2,
+     "admin": 3,
+ }
+@@ -34,6 +34,12 @@ def require_role(minimum: str):
+     return check
+ 
+ 
++def can_read_reports(user: User = Depends(current_user)) -> User:
++    if user.role != "auditor" and ROLE_RANK[user.role] < ROLE_RANK["manager"]:
++        raise HTTPException(403, "insufficient role")
++    return user
++
++
+ def order_in_tenant(
+     order_id: int,
+     user: User = Depends(current_user),
+diff --git a/orderdesk/routes/reports.py b/orderdesk/routes/reports.py
+index 4cc2148..d13b864 100644
+--- a/orderdesk/routes/reports.py
++++ b/orderdesk/routes/reports.py
+@@ -1,7 +1,7 @@
+ from fastapi import APIRouter, Depends
+ from sqlalchemy.orm import Session
+ 
+-from ..auth import require_role
++from ..auth import can_read_reports
+ from ..db import get_db
+ from ..models import User
+ from ..money import Currency, MoneyFormatter
+@@ -12,7 +12,7 @@ router = APIRouter(prefix="/reports")
+ 
+ @router.get("/orders")
+ def orders_report(
+-    user: User = Depends(require_role("manager")), db: Session = Depends(get_db)
++    user: User = Depends(can_read_reports), db: Session = Depends(get_db)
+ ):
+     return [
+         {
+@@ -26,7 +26,7 @@ def orders_report(
+ @router.get("/revenue/{currency}")
+ def revenue(
+     currency: Currency,
+-    user: User = Depends(require_role("manager")),
++    user: User = Depends(can_read_reports),
+     db: Session = Depends(get_db),
+ ):
+     total = sum(order.total_cents for order in tenant_orders(db, user))

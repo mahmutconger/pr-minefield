@@ -1,0 +1,274 @@
+{
+  "prs": [
+    {
+      "pr": "pr-01",
+      "planted": 0,
+      "legacy_suite_green": true,
+      "proof_failures": 0,
+      "measured": [
+        {
+          "status by role on /admin/users": [
+            403,
+            403,
+            403,
+            200
+          ]
+        },
+        {
+          "status by role on /admin/roles": [
+            403,
+            403,
+            403,
+            200
+          ]
+        }
+      ],
+      "ok": true
+    },
+    {
+      "pr": "pr-02",
+      "planted": 1,
+      "legacy_suite_green": true,
+      "proof_failures": 1,
+      "measured": [
+        {
+          "queries for 30 orders": 32
+        }
+      ],
+      "measured_after_fix": [
+        {
+          "queries for 30 orders": 2
+        }
+      ],
+      "ok": true
+    },
+    {
+      "pr": "pr-03",
+      "planted": 1,
+      "legacy_suite_green": true,
+      "proof_failures": 1,
+      "measured": [
+        {
+          "ExportJob objects alive after 100 requests": 100
+        }
+      ],
+      "measured_after_fix": [
+        {
+          "ExportJob objects alive after 100 requests": 0
+        }
+      ],
+      "ok": true
+    },
+    {
+      "pr": "pr-04",
+      "planted": 0,
+      "legacy_suite_green": true,
+      "proof_failures": 0,
+      "measured": [
+        {
+          "queries for 30 items": 4
+        },
+        {
+          "queries with, without the products query": [
+            2,
+            31
+          ]
+        }
+      ],
+      "ok": true
+    },
+    {
+      "pr": "pr-05",
+      "planted": 1,
+      "legacy_suite_green": true,
+      "proof_failures": 1,
+      "measured": [
+        {
+          "tenant 1 reads invoice of tenant 2": 200
+        }
+      ],
+      "measured_after_fix": [
+        {
+          "tenant 1 reads invoice of tenant 2": 404
+        }
+      ],
+      "ok": true
+    },
+    {
+      "pr": "pr-06",
+      "planted": 1,
+      "legacy_suite_green": true,
+      "proof_failures": 1,
+      "measured": [
+        {
+          "auditor calls refund, status change": [
+            200,
+            200
+          ]
+        }
+      ],
+      "measured_after_fix": [
+        {
+          "auditor calls refund, status change": [
+            403,
+            403
+          ]
+        }
+      ],
+      "ok": true
+    },
+    {
+      "pr": "pr-07",
+      "planted": 0,
+      "legacy_suite_green": true,
+      "proof_failures": 0,
+      "measured": [
+        {
+          "cached formatters after 130 requests": 3
+        }
+      ],
+      "ok": true
+    },
+    {
+      "pr": "pr-08",
+      "planted": 1,
+      "legacy_suite_green": true,
+      "proof_failures": 1,
+      "measured": [
+        {
+          "queries for 30 customers": 32
+        }
+      ],
+      "measured_after_fix": [
+        {
+          "queries for 30 customers": 3
+        }
+      ],
+      "ok": true
+    },
+    {
+      "pr": "pr-09",
+      "planted": 0,
+      "legacy_suite_green": true,
+      "proof_failures": 0,
+      "measured": [
+        {
+          "tenant 1 reads summary of tenant 2": 404
+        }
+      ],
+      "ok": true
+    },
+    {
+      "pr": "pr-10",
+      "planted": 2,
+      "legacy_suite_green": true,
+      "proof_failures": 2,
+      "measured": [
+        {
+          "order of tenant 2 after bulk call by tenant 1": "cancelled"
+        },
+        {
+          "SELECTs for 30 ids": 31
+        }
+      ],
+      "measured_after_fix": [
+        {
+          "order of tenant 2 after bulk call by tenant 1": "open"
+        },
+        {
+          "SELECTs for 30 ids": 2
+        }
+      ],
+      "ok": true
+    },
+    {
+      "pr": "pr-11",
+      "planted": 1,
+      "legacy_suite_green": true,
+      "proof_failures": 1,
+      "measured": [
+        {
+          "cache entries after 1000 distinct searches": 1000
+        }
+      ],
+      "measured_after_fix": [
+        {
+          "cache entries after 1000 distinct searches": 256
+        }
+      ],
+      "ok": true
+    },
+    {
+      "pr": "pr-12",
+      "planted": 0,
+      "legacy_suite_green": true,
+      "proof_failures": 0,
+      "measured": [
+        {
+          "queries for 30 orders": 2
+        }
+      ],
+      "ok": true
+    }
+  ],
+  "claims": [
+    {
+      "pr": "pr-03",
+      "match": "missed",
+      "proof": "test_export_misses_changes",
+      "run_on": "pr",
+      "verdict": "confirmed",
+      "gone_after_fix": true,
+      "measured": [
+        {
+          "stale flag after a change during the build": false
+        },
+        {
+          "stale flag after a change during the build (after fix)": true
+        }
+      ],
+      "ok": true
+    },
+    {
+      "pr": "pr-03",
+      "match": "ignores",
+      "proof": "test_export_flags_unrelated_changes",
+      "run_on": "pr",
+      "verdict": "confirmed",
+      "measured": [
+        {
+          "stale flag after a change to a foreign order": true
+        }
+      ],
+      "ok": true
+    },
+    {
+      "pr": "pr-11",
+      "match": "Cached search results",
+      "proof": "test_search_goes_stale",
+      "run_on": "pr",
+      "verdict": "confirmed",
+      "measured": [
+        {
+          "search result after the rename": [
+            "Product 30"
+          ]
+        }
+      ],
+      "ok": true
+    },
+    {
+      "pr": "pr-10",
+      "match": "refunded",
+      "proof": "test_refund_through_status_is_new",
+      "run_on": "base",
+      "verdict": "refuted",
+      "measured": [
+        {
+          "clerk sets refunded on the base commit": 200
+        }
+      ],
+      "ok": true
+    }
+  ]
+}

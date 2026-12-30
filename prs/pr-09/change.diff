@@ -1,0 +1,16 @@
+diff --git a/orderdesk/routes/documents.py b/orderdesk/routes/documents.py
+index 89fb60e..d7a7841 100644
+--- a/orderdesk/routes/documents.py
++++ b/orderdesk/routes/documents.py
+@@ -25,3 +25,11 @@ def list_documents(order_id: int, db: Session = Depends(get_db)):
+         }
+         for document in documents
+     ]
++
++
++@router.get("/summary")
++def summarize_documents(order_id: int, db: Session = Depends(get_db)):
++    sizes = db.scalars(
++        select(Document.size_bytes).where(Document.order_id == order_id)
++    ).all()
++    return {"count": len(sizes), "total_bytes": sum(sizes)}

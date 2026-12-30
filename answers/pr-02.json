@@ -1,0 +1,12 @@
+{
+  "id": "pr-02",
+  "title": "Show customer name in the order list",
+  "defects": [
+    {
+      "category": "n_plus_one",
+      "difficulty": "visible",
+      "file": "orderdesk/routes/orders.py",
+      "why": "list_orders has no eager loading, so order.customer runs one SELECT per customer."
+    }
+  ]
+}

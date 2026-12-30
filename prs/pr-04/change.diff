@@ -1,0 +1,28 @@
+diff --git a/orderdesk/routes/orders.py b/orderdesk/routes/orders.py
+index bfacd13..5f72ca2 100644
+--- a/orderdesk/routes/orders.py
++++ b/orderdesk/routes/orders.py
+@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
+ from ..auth import current_user, order_in_tenant, require_role
+ from ..db import get_db
+ from ..events import bus
+-from ..models import Order, OrderItem, User
++from ..models import Order, OrderItem, Product, User
+ 
+ router = APIRouter(prefix="/orders")
+ 
+@@ -46,7 +46,13 @@ def list_items(
+     items = db.scalars(
+         select(OrderItem).where(OrderItem.order_id == order.id).order_by(OrderItem.id)
+     ).all()
+-    return [{"id": item.id, "quantity": item.quantity} for item in items]
++    products = db.scalars(
++        select(Product).where(Product.id.in_([item.product_id for item in items]))
++    ).all()
++    return [
++        {"id": item.id, "sku": item.product.sku, "quantity": item.quantity}
++        for item in items
++    ]
+ 
+ 
+ @router.post("/{order_id}/status", dependencies=[Depends(require_role("clerk"))])

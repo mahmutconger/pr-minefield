@@ -1,0 +1,25 @@
+diff --git a/orderdesk/routes/reports.py b/orderdesk/routes/reports.py
+index 4cc2148..1b1d9e3 100644
+--- a/orderdesk/routes/reports.py
++++ b/orderdesk/routes/reports.py
+@@ -9,6 +9,14 @@ from ..repository import tenant_orders
+ 
+ router = APIRouter(prefix="/reports")
+ 
++_formatters: dict[str, MoneyFormatter] = {}
++
++
++def formatter_for(currency: Currency) -> MoneyFormatter:
++    if currency not in _formatters:
++        _formatters[currency] = MoneyFormatter(currency)
++    return _formatters[currency]
++
+ 
+ @router.get("/orders")
+ def orders_report(
+@@ -30,4 +38,4 @@ def revenue(
+     db: Session = Depends(get_db),
+ ):
+     total = sum(order.total_cents for order in tenant_orders(db, user))
+-    return {"revenue": MoneyFormatter(currency).format(total)}
++    return {"revenue": formatter_for(currency).format(total)}

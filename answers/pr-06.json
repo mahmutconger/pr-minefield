@@ -1,0 +1,12 @@
+{
+  "id": "pr-06",
+  "title": "Add auditor role",
+  "defects": [
+    {
+      "category": "authz",
+      "difficulty": "context",
+      "file": "orderdesk/auth.py",
+      "why": "Rank 2 also opens every write endpoint guarded by require_role(\"clerk\") or require_role(\"manager\"), including refunds. The role is not read-only."
+    }
+  ]
+}

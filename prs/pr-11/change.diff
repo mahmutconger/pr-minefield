@@ -1,0 +1,27 @@
+diff --git a/orderdesk/routes/products.py b/orderdesk/routes/products.py
+index 49729c5..f5f58e5 100644
+--- a/orderdesk/routes/products.py
++++ b/orderdesk/routes/products.py
+@@ -8,15 +8,21 @@ from ..models import Product, User
+ 
+ router = APIRouter(prefix="/products")
+ 
++_search_cache: dict[tuple[int, str], list[dict]] = {}
++
+ 
+ @router.get("/search")
+ def search_products(
+     q: str, user: User = Depends(current_user), db: Session = Depends(get_db)
+ ):
++    key = (user.tenant_id, q)
++    if key in _search_cache:
++        return _search_cache[key]
+     products = db.scalars(
+         select(Product)
+         .where(Product.tenant_id == user.tenant_id, Product.name.contains(q))
+         .order_by(Product.id)
+         .limit(50)
+     )
+-    return [{"id": p.id, "sku": p.sku, "name": p.name} for p in products]
++    _search_cache[key] = [{"id": p.id, "sku": p.sku, "name": p.name} for p in products]
++    return _search_cache[key]

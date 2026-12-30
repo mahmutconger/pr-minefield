@@ -1,0 +1,7 @@
+{
+  "id": "pr-04",
+  "title": "Add SKU to order items",
+  "defects": [],
+  "lure": "n_plus_one",
+  "why": "The products are already in the session identity map and stay referenced, so item.product resolves without SQL."
+}

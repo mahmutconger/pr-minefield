@@ -1,0 +1,53 @@
+diff --git a/orderdesk/routes/exports.py b/orderdesk/routes/exports.py
+index e32eea7..dd4277f 100644
+--- a/orderdesk/routes/exports.py
++++ b/orderdesk/routes/exports.py
+@@ -1,3 +1,5 @@
++from typing import Callable
++
+ from fastapi import APIRouter, Depends
+ from sqlalchemy.orm import Session
+ 
+@@ -11,24 +13,31 @@ router = APIRouter(prefix="/exports")
+ 
+ 
+ class ExportJob:
+-    def __init__(self, rows: list[dict]) -> None:
+-        self.rows = rows
+-        self.stale = False
+-        bus.subscribe("order.updated", self._on_order_updated)
++    def __init__(self, load_rows: Callable[[], list[dict]]) -> None:
++        self._load_rows = load_rows
++        self._changed: set[int] = set()
+ 
+     def _on_order_updated(self, payload: dict) -> None:
+-        self.stale = True
++        self._changed.add(payload["id"])
+ 
+     def run(self) -> dict:
+-        return {"count": len(self.rows), "rows": self.rows, "stale": self.stale}
++        unsubscribe = bus.subscribe("order.updated", self._on_order_updated)
++        try:
++            rows = self._load_rows()
++        finally:
++            unsubscribe()
++        stale = any(row["id"] in self._changed for row in rows)
++        return {"count": len(rows), "rows": rows, "stale": stale}
+ 
+ 
+ @router.post("/orders")
+ def export_orders(
+     user: User = Depends(require_role("clerk")), db: Session = Depends(get_db)
+ ):
+-    rows = [
+-        {"id": order.id, "status": order.status, "total_cents": order.total_cents}
+-        for order in tenant_orders(db, user)
+-    ]
+-    return ExportJob(rows).run()
++    def load_rows() -> list[dict]:
++        return [
++            {"id": order.id, "status": order.status, "total_cents": order.total_cents}
++            for order in tenant_orders(db, user)
++        ]
++
++    return ExportJob(load_rows).run()

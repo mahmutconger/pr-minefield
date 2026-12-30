@@ -1,0 +1,28 @@
+diff --git a/orderdesk/routes/exports.py b/orderdesk/routes/exports.py
+index f47bcf7..e32eea7 100644
+--- a/orderdesk/routes/exports.py
++++ b/orderdesk/routes/exports.py
+@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
+ 
+ from ..auth import require_role
+ from ..db import get_db
++from ..events import bus
+ from ..models import User
+ from ..repository import tenant_orders
+ 
+@@ -12,9 +13,14 @@ router = APIRouter(prefix="/exports")
+ class ExportJob:
+     def __init__(self, rows: list[dict]) -> None:
+         self.rows = rows
++        self.stale = False
++        bus.subscribe("order.updated", self._on_order_updated)
++
++    def _on_order_updated(self, payload: dict) -> None:
++        self.stale = True
+ 
+     def run(self) -> dict:
+-        return {"count": len(self.rows), "rows": self.rows}
++        return {"count": len(self.rows), "rows": self.rows, "stale": self.stale}
+ 
+ 
+ @router.post("/orders")
