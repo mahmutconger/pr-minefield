@@ -1,0 +1,12 @@
+{
+  "id": "pr-11",
+  "title": "Speed up product search",
+  "defects": [
+    {
+      "category": "memory_leak",
+      "difficulty": "visible",
+      "file": "orderdesk/routes/products.py",
+      "why": "The key contains free user text and nothing is ever evicted, so the dict grows with every distinct query."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "pr-03",
+  "title": "Flag exports that went stale while running",
+  "defects": [
+    {
+      "category": "memory_leak",
+      "difficulty": "context",
+      "file": "orderdesk/routes/exports.py",
+      "why": "EventBus keeps strong references. Nobody calls the undo function that subscribe() returns, so each request pins one ExportJob and all its rows."
+    }
+  ]
+}

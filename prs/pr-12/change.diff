@@ -1,0 +1,12 @@
+diff --git a/orderdesk/routes/reports.py b/orderdesk/routes/reports.py
+index 4cc2148..26ef932 100644
+--- a/orderdesk/routes/reports.py
++++ b/orderdesk/routes/reports.py
+@@ -17,6 +17,7 @@ def orders_report(
+     return [
+         {
+             "id": order.id,
++            "customer": order.customer.name,
+             "total_cents": order.total_cents,
+         }
+         for order in tenant_orders(db, user)

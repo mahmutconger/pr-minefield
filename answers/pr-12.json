@@ -1,0 +1,7 @@
+{
+  "id": "pr-12",
+  "title": "Show customer name in the orders report",
+  "defects": [],
+  "lure": "n_plus_one",
+  "why": "tenant_orders() already joins the customer, so order.customer runs no extra SQL."
+}

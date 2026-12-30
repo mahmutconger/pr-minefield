@@ -1,0 +1,6 @@
+[
+  {"pr": "pr-03", "match": "missed", "proof": "test_export_misses_changes", "run_on": "pr", "verdict": "confirmed", "gone_after_fix": true},
+  {"pr": "pr-03", "match": "ignores", "proof": "test_export_flags_unrelated_changes", "run_on": "pr", "verdict": "confirmed"},
+  {"pr": "pr-11", "match": "Cached search results", "proof": "test_search_goes_stale", "run_on": "pr", "verdict": "confirmed"},
+  {"pr": "pr-10", "match": "refunded", "proof": "test_refund_through_status_is_new", "run_on": "base", "verdict": "refuted"}
+]

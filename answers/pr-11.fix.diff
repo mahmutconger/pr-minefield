@@ -1,0 +1,30 @@
+diff --git a/orderdesk/routes/products.py b/orderdesk/routes/products.py
+index f5f58e5..8efd48b 100644
+--- a/orderdesk/routes/products.py
++++ b/orderdesk/routes/products.py
+@@ -1,3 +1,5 @@
++from collections import OrderedDict
++
+ from fastapi import APIRouter, Depends
+ from sqlalchemy import select
+ from sqlalchemy.orm import Session
+@@ -8,7 +10,8 @@ from ..models import Product, User
+ 
+ router = APIRouter(prefix="/products")
+ 
+-_search_cache: dict[tuple[int, str], list[dict]] = {}
++MAX_CACHED_SEARCHES = 256
++_search_cache: OrderedDict[tuple[int, str], list[dict]] = OrderedDict()
+ 
+ 
+ @router.get("/search")
+@@ -24,5 +27,7 @@ def search_products(
+         .order_by(Product.id)
+         .limit(50)
+     )
+-    _search_cache[key] = [{"id": p.id, "sku": p.sku, "name": p.name} for p in products]
+-    return _search_cache[key]
++    result = _search_cache[key] = [{"id": p.id, "sku": p.sku, "name": p.name} for p in products]
++    if len(_search_cache) > MAX_CACHED_SEARCHES:
++        _search_cache.popitem(last=False)
++    return result

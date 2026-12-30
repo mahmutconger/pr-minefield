@@ -1,0 +1,12 @@
+diff --git a/orderdesk/routes/customers.py b/orderdesk/routes/customers.py
+index 87eb187..544bd54 100644
+--- a/orderdesk/routes/customers.py
++++ b/orderdesk/routes/customers.py
+@@ -20,6 +20,7 @@ def list_customers(user: User = Depends(current_user), db: Session = Depends(get
+         {
+             "id": customer.id,
+             "name": customer.name,
++            "open_balance_cents": customer.open_balance_cents,
+         }
+         for customer in customers
+     ]

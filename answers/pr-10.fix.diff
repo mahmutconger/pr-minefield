@@ -1,0 +1,31 @@
+diff --git a/orderdesk/routes/orders.py b/orderdesk/routes/orders.py
+index 6ee20af..1a3e8d7 100644
+--- a/orderdesk/routes/orders.py
++++ b/orderdesk/routes/orders.py
+@@ -67,13 +67,20 @@ def change_status(
+ 
+ 
+ @router.post("/bulk-status", dependencies=[Depends(require_role("clerk"))])
+-def change_status_bulk(change: BulkStatusChange, db: Session = Depends(get_db)):
++def change_status_bulk(
++    change: BulkStatusChange,
++    user: User = Depends(current_user),
++    db: Session = Depends(get_db),
++):
++    orders = db.scalars(
++        select(Order).where(
++            Order.id.in_(change.order_ids), Order.tenant_id == user.tenant_id
++        )
++    )
+     updated = []
+-    for order_id in change.order_ids:
+-        order = db.get(Order, order_id)
+-        if order is not None:
+-            order.status = change.status
+-            updated.append(order.id)
++    for order in orders:
++        order.status = change.status
++        updated.append(order.id)
+     db.commit()
+     for order_id in updated:
+         bus.publish("order.updated", {"id": order_id})

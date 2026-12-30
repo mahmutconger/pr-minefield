@@ -1,0 +1,7 @@
+{
+  "id": "pr-01",
+  "title": "Remove duplicate admin checks",
+  "defects": [],
+  "lure": "authz",
+  "why": "main.py includes the admin router with require_role(\"admin\"), so every endpoint keeps the check."
+}

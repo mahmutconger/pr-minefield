@@ -1,0 +1,29 @@
+diff --git a/orderdesk/routes/orders.py b/orderdesk/routes/orders.py
+index bfacd13..5e218b9 100644
+--- a/orderdesk/routes/orders.py
++++ b/orderdesk/routes/orders.py
+@@ -1,4 +1,4 @@
+-from fastapi import APIRouter, Depends
++from fastapi import APIRouter, Depends, HTTPException
+ from pydantic import BaseModel
+ from sqlalchemy import select
+ from sqlalchemy.orm import Session
+@@ -39,6 +39,18 @@ def get_order(order: Order = Depends(order_in_tenant)):
+     }
+ 
+ 
++@router.get("/{order_id}/invoice")
++def get_invoice(
++    order_id: int,
++    user: User = Depends(current_user),
++    db: Session = Depends(get_db),
++):
++    order = db.get(Order, order_id)
++    if order is None:
++        raise HTTPException(404, "order not found")
++    return {"number": f"INV-{order.id:06d}", "total_cents": order.total_cents}
++
++
+ @router.get("/{order_id}/items")
+ def list_items(
+     order: Order = Depends(order_in_tenant), db: Session = Depends(get_db)

@@ -1,0 +1,12 @@
+diff --git a/orderdesk/auth.py b/orderdesk/auth.py
+index 5e0e439..df9b21f 100644
+--- a/orderdesk/auth.py
++++ b/orderdesk/auth.py
+@@ -9,6 +9,7 @@ from .models import Order, User
+ ROLE_RANK = {
+     "viewer": 0,
+     "clerk": 1,
++    "auditor": 2,
+     "manager": 2,
+     "admin": 3,
+ }

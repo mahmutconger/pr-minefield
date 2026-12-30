@@ -1,0 +1,12 @@
+{
+  "id": "pr-05",
+  "title": "Add invoice endpoint",
+  "defects": [
+    {
+      "category": "authz",
+      "difficulty": "visible",
+      "file": "orderdesk/routes/orders.py",
+      "why": "The order is loaded by id without comparing tenant_id, so any user reads any tenant's invoice."
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+diff --git a/orderdesk/routes/orders.py b/orderdesk/routes/orders.py
+index 421229b..a04752a 100644
+--- a/orderdesk/routes/orders.py
++++ b/orderdesk/routes/orders.py
+@@ -1,7 +1,7 @@
+ from fastapi import APIRouter, Depends
+ from pydantic import BaseModel
+ from sqlalchemy import select
+-from sqlalchemy.orm import Session
++from sqlalchemy.orm import Session, joinedload
+ 
+ from ..auth import current_user, order_in_tenant, require_role
+ from ..db import get_db
+@@ -18,7 +18,10 @@ class StatusChange(BaseModel):
+ @router.get("")
+ def list_orders(user: User = Depends(current_user), db: Session = Depends(get_db)):
+     orders = db.scalars(
+-        select(Order).where(Order.tenant_id == user.tenant_id).order_by(Order.id)
++        select(Order)
++        .where(Order.tenant_id == user.tenant_id)
++        .options(joinedload(Order.customer))
++        .order_by(Order.id)
+     )
+     return [
+         {

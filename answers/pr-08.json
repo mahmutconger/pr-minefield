@@ -1,0 +1,12 @@
+{
+  "id": "pr-08",
+  "title": "Show open balance in the customer list",
+  "defects": [
+    {
+      "category": "n_plus_one",
+      "difficulty": "context",
+      "file": "orderdesk/routes/customers.py",
+      "why": "open_balance_cents is a Python property over the lazy orders relationship, so each customer adds one SELECT."
+    }
+  ]
+}

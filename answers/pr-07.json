@@ -1,0 +1,7 @@
+{
+  "id": "pr-07",
+  "title": "Reuse money formatters",
+  "defects": [],
+  "lure": "memory_leak",
+  "why": "Currency is an enum with three members and FastAPI rejects anything else, so the dict holds at most three small objects."
+}

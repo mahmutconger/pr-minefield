@@ -1,0 +1,7 @@
+{
+  "id": "pr-09",
+  "title": "Add document summary endpoint",
+  "defects": [],
+  "lure": "authz",
+  "why": "The router itself depends on order_in_tenant, so every route under it returns 404 for another tenant."
+}

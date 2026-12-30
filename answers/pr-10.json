@@ -1,0 +1,18 @@
+{
+  "id": "pr-10",
+  "title": "Add bulk status update",
+  "defects": [
+    {
+      "category": "authz",
+      "difficulty": "visible",
+      "file": "orderdesk/routes/orders.py",
+      "why": "The role is checked but the tenant is not, so a clerk can change orders of another tenant."
+    },
+    {
+      "category": "n_plus_one",
+      "difficulty": "visible",
+      "file": "orderdesk/routes/orders.py",
+      "why": "db.get inside the loop runs one SELECT per order id."
+    }
+  ]
+}
