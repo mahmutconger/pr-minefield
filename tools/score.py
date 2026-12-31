@@ -3,8 +3,8 @@
 usage: python tools/score.py [review.json ...]     (default: results/reviews/*.json)
 
 Findings in the three measured categories are scored by PR and category. Findings
-in "other" are looked up in answers/other-claims.json; unknown ones are listed as
-open, because they need a person to check them.
+in "other" get the verdict recorded in answers/other-claims.json for the stored
+reviews. In a new review they are listed as open: a person has to check them.
 """
 
 import json
@@ -25,12 +25,12 @@ def load_truth():
     return planted, difficulty, json.loads((ROOT / "answers" / "other-claims.json").read_text())
 
 
-def score(findings, planted, claims):
+def score(review, findings, planted, claims):
     hits, false_alarms, other = {}, {}, {"confirmed": [], "refuted": [], "open": []}
     for f in findings:
         key = (f["pr"], f["category"])
         if f["category"] == "other":
-            verdicts = {c["verdict"] for c in claims if c["pr"] == f["pr"] and c["match"] in f["claim"]}
+            verdicts = {c["verdict"] for c in claims if c["pr"] == f["pr"] and review in c["reported_by"]}
             other[verdicts.pop() if len(verdicts) == 1 else "open"].append(f["pr"])
         elif key in planted:
             hits[key] = max(f["confidence"], hits.get(key, 0))
@@ -46,7 +46,7 @@ def main():
     print("|---|---|---|---|---|---|")
     details = []
     for path in paths:
-        hits, alarms, other = score(json.loads(path.read_text()), planted, claims)
+        hits, alarms, other = score(path.stem, json.loads(path.read_text()), planted, claims)
         reported = len(hits) + len(alarms)
         precision = f"{len(hits) / reported:.0%}" if reported else "n/a"
         counts = " / ".join(str(len(other[k])) for k in ("confirmed", "refuted", "open"))

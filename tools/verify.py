@@ -22,7 +22,11 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def run_tests(workdir: Path, target: str) -> tuple[int, int, list[dict]]:
-    """Return (passed, failed, measurements). Anything but pass or fail is an error."""
+    """Return (passed, failed, measurements).
+
+    Only a failed assertion counts as a failure. A crash, such as a renamed
+    import, proves nothing and stops the run.
+    """
     log = workdir / "measurements.jsonl"
     log.unlink(missing_ok=True)
     env = {**os.environ, "PYTHONPATH": str(workdir), "MEASUREMENTS": str(log),
@@ -35,7 +39,9 @@ def run_tests(workdir: Path, target: str) -> tuple[int, int, list[dict]]:
     )
     suite = ET.parse(report).getroot().find("testsuite")
     total, failed, errors = (int(suite.get(k)) for k in ("tests", "failures", "errors"))
-    if errors or not total:
+    crashed = [f for f in suite.iter("failure")
+               if not f.get("message", "").startswith(("AssertionError", "assert "))]
+    if errors or crashed or not total:
         raise SystemExit(f"{target} did not run cleanly in {workdir}")
     lines = log.read_text().splitlines() if log.exists() else []
     return total - failed, failed, [json.loads(line) for line in lines]
