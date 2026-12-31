@@ -1,16 +1,16 @@
 <!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Git Diff ve Legacy PR Denetimi</title><style>
-@page{size:A4;margin:13mm 15mm 13mm}
+@page{size:A4;margin:11mm 14mm}
 *{box-sizing:border-box}
-body{font:10pt/1.4 "Liberation Sans","DejaVu Sans",sans-serif;color:#1a1a1a;margin:0}
+body{font:9.5pt/1.36 "Liberation Sans","DejaVu Sans",sans-serif;color:#1a1a1a;margin:0}
 section{break-after:page}section:last-child{break-after:auto}
 h1{font-size:16pt;line-height:1.2;margin:0 0 1mm}
 h2{font-size:12pt;margin:0 0 2mm;padding-bottom:1mm;border-bottom:1.5px solid #1f4e79;color:#1f4e79}
-h3{font-size:10pt;margin:3mm 0 1mm}
+h3{font-size:10pt;margin:2.4mm 0 .8mm}
 p{margin:0 0 1.8mm}.meta{color:#555;margin-bottom:3mm}
-table{border-collapse:collapse;width:100%;margin:1mm 0 2.4mm;font-size:8.9pt;line-height:1.3}
+table{border-collapse:collapse;width:100%;margin:1mm 0 2.4mm;font-size:8.4pt;line-height:1.26}
 th,td{border:.6px solid #b8c0c8;padding:.8mm 1.4mm;text-align:left;vertical-align:top}
 th{background:#e8eef4}
-code,pre{font-family:"Liberation Mono","DejaVu Sans Mono",monospace;font-size:8.3pt}
+code,pre{font-family:"Liberation Mono","DejaVu Sans Mono",monospace;font-size:8pt}
 pre{background:#f4f6f8;border:.6px solid #cfd6dd;padding:1.4mm 2mm;margin:1mm 0 2.2mm;line-height:1.3;white-space:pre-wrap}
 ul,ol{margin:0 0 2mm;padding-left:5mm}li{margin-bottom:.7mm}
 .n{white-space:nowrap}
@@ -19,10 +19,10 @@ ul,ol{margin:0 0 2mm;padding-left:5mm}li{margin-bottom:.7mm}
 <h1>YZ denetçisi bir PR'da neyi kaçırır, neyi uydurur?</h1>
 <p class="meta">Mahmut Can Çönger · Yazılım Mühendisliği · Konu 2: Git Diff ve Legacy PR Denetimi · 30 Aralık 2026<br>Kod ve ham veriler: github.com/mahmutconger/pr-minefield</p>
 <h2>1. Problem, kapsam ve özet</h2>
-<p><b>Sonuç:</b> Yalnızca diff gören üç YZ denetçisi, 24 hata fırsatının 23'ünü buldu ama 7 yanlış alarm üretti. Aynı modeller kaynak kodu da görünce 24'te 24 buldu ve ölçülen üç kategoride yanlış alarm vermedi. Bu deneyde hataları belirleyen, modelden çok bağlam oldu.</p>
-<p><b>Problem.</b> YZ ile PR denetiminde iki risk var: gerçek hatanın kaçması ve temiz kodun suçlanması. İkincisi de pahalıdır, çünkü geliştirici her alarmı araştırır ve zamanla uyarıları okumamaya başlar.</p>
+<p><b>Sonuç:</b> Yalnızca diff gören üç YZ denetçisi, 24 hata fırsatının (3 model × 8 hata) 23'ünü buldu ama 7 yanlış alarm üretti. Aynı modeller kaynak kodu da görünce 24'te 24 buldu ve ölçülen üç kategoride yanlış alarm vermedi. Yalnızca diff verildiğinde model farkı belirgindi (1 ile 4 yanlış alarm); kaynak kod eklenince bu fark kapandı.</p>
+<p><b>Problem.</b> YZ ile PR denetiminde iki risk var: gerçek hatanın kaçması ve temiz kodun suçlanması. İkincisi de pahalıdır, çünkü geliştirici her alarmı araştırmak zorunda kalır ve uyarılara güveni azalabilir.</p>
 <p><b>Hedef senaryo.</b> Çok kiracılı (aynı sistemi birden çok şirketin kullandığı) küçük bir sipariş API'si ve ona açılmış 12 PR. Yedi PR'a toplam 8 hata yerleştirildi: 3 N+1 sorgu, 2 bellek sızıntısı, 3 yetki atlama. Beş PR temizdir ama hatalı görünür. Her PR için gerçeği çalışan bir test belirler. Dil Python 3.13, FastAPI ve SQLAlchemy'dir; ORM'in gecikmeli yüklemesi N+1 hatasını doğal biçimde üretir ve sorgu sayısı doğrudan ölçülebilir.</p>
-<p><b>Kullanılan YZ araçları.</b> Denetçi: Claude Haiku, Sonnet ve Opus. Her biri iki koşulda birer kez çalıştı: yalnızca diff ve diff + kaynak kod. Uygulama, PR'lar, testler ve rapor taslağı Claude Code (Opus 5.6) ile üretildi. YZ içermeyen karşılaştırma aracı: Bandit 1.9.4.</p>
+<p><b>Kullanılan YZ araçları.</b> Denetçi: Claude Haiku, Sonnet ve Opus. Her biri iki koşulda birer kez çalıştı: yalnızca diff ve diff + kaynak kod. Claude Code o gün güncel sürümleri Haiku 5.5, Sonnet 5.6 ve Opus 5.6 olarak listeliyordu; çalışan sürüm ayrıca kaydedilmedi. Uygulama, PR'lar, testler ve rapor taslağı Claude Code (Opus 5.6) ile üretildi. YZ içermeyen karşılaştırma aracı: Bandit 1.9.4.</p>
 <p><b>Yöntem.</b> (1) Her PR için güvenli davranışı tanımlayan bir test yazıldı: hatalı PR testte kalmalı, düzeltilince geçmeli; temiz PR doğrudan geçmeli. (2) Cevaplar kaldırıldı ve altı denetim aynı talimatla çalıştırıldı. (3) Her bulgu cevap anahtarıyla eşleştirildi. (4) Anahtarda olmayan ek iddialar için ayrı test yazıldı.</p>
 <h3>Bulgu özeti</h3>
 <table><tr><th>PR</th><th>Değişiklik</th><th>Gerçek durum</th><th>Testin ölçtüğü</th><th>Yalnızca diff görünce yanılan</th></tr>
@@ -38,45 +38,48 @@ ul,ol{margin:0 0 2mm;padding-left:5mm}li{margin-bottom:.7mm}
 <tr><td>10</td><td>Toplu durum güncelleme</td><td><b>Yetki atlama + N+1</b></td><td>Başka kiracının siparişi değişiyor; 30 kimlik için 31 SELECT</td><td>-</td></tr>
 <tr><td>11</td><td>Ürün aramasını önbelleğe al</td><td><b>Bellek sızıntısı</b></td><td>1000 aramadan sonra 1000 kayıt</td><td>-</td></tr>
 <tr><td>12</td><td>Rapora müşteri adı</td><td>Temiz</td><td>30 sipariş için 2 sorgu</td><td>Üçü de (yanlış alarm)</td></tr></table>
-<p>Projenin mevcut 11 testi 12 PR'ın hepsinde geçti. Bandit de hiçbirinde uyarı vermedi; bu üç hata türü için kuralı yok. Yani yeşil CI, bu hataların hiçbirini durdurmazdı.</p>
+<p>Projenin mevcut 11 testi 12 PR'ın hepsinde geçti. Bandit de hiçbirinde uyarı vermedi; bu üç hata türü için kuralı yok. Yani bu projede yeşil CI, hataların hiçbirini durdurmazdı.</p>
 </section>
 <section>
 <h2>2. Teknik analiz ve kanıtlar</h2>
-<h3>Kırılma noktaları ve etki</h3>
-<table><tr><th>PR</th><th>Kök neden</th><th>Etki</th><th>Düzeltme</th><th class="n">Önce → sonra</th></tr>
-<tr><td>05</td><td>Sipariş yalnızca kimlikle yükleniyor, kiracı karşılaştırılmıyor</td><td><b>Kritik:</b> veri sızıntısı</td><td><code>order_in_tenant</code> bağımlılığı</td><td class="n">200 → 404</td></tr>
-<tr><td>10</td><td>Rol kontrolü var, kiracı kontrolü yok; döngüde <code>db.get</code></td><td><b>Kritik:</b> başkasının verisini değiştirme</td><td>Kiracı filtreli tek <code>IN</code> sorgusu</td><td class="n">31 → 2 SELECT</td></tr>
-<tr><td>06</td><td>Rol sırası 2, yani müdürle eşit</td><td><b>Kritik:</b> dış kullanıcı iade yapar</td><td>Sıra 0 ve ayrı rapor izni</td><td class="n">200 → 403</td></tr>
-<tr><td>03</td><td>Olay kanalı güçlü referans tutuyor, abonelik silinmiyor</td><td><b>Yüksek:</b> her istek bir iş nesnesini ve satırlarını bellekte bırakır</td><td><code>finally</code> içinde abonelikten çık</td><td class="n">100 → 0 nesne</td></tr>
-<tr><td>11</td><td>Anahtar serbest metin, üst sınır yok</td><td><b>Yüksek:</b> süreç belleği sürekli büyür</td><td>256 kayıtlık sınır</td><td class="n">1000 → 256 kayıt</td></tr>
-<tr><td>02, 08</td><td>Gecikmeli yüklenen ilişki döngüde okunuyor</td><td><b>Orta:</b> gecikme satır sayısıyla artar</td><td><code>joinedload</code>, <code>selectinload</code></td><td class="n">32 → 2 ve 3 sorgu</td></tr></table>
-<p><b>Neden diff yetmiyor?</b> PR-08'de değişen tek satır sıradan bir sütun gibi durur. Sorguyu üreten kod, diff'te görünmeyen modeldedir:</p>
-<pre>+ "open_balance_cents": customer.open_balance_cents,        # diff'te görünen
-  return sum(o.total_cents for o in self.orders if ...)     # models.py: müşteri başına bir SELECT</pre>
-<p>Aynı durum ters yönde de çalışır. PR-12'deki <code>order.customer.name</code> satırı PR-02'dekiyle aynıdır, ama <code>tenant_orders()</code> müşteriyi önceden yüklediği için temizdir.</p>
+<h3>Kırılma noktaları, etki derecesi ve doğrulama senaryoları</h3>
+<table><tr><th>PR</th><th>Kök neden</th><th>Etki</th><th>Doğrulama senaryosu</th><th>Önce → sonra</th><th>Düzeltme</th></tr>
+<tr><td>05</td><td>Sipariş kimlikle yükleniyor, kiracı karşılaştırılmıyor</td><td><b>Kritik:</b> veri sızıntısı</td><td>Kiracı 1, kiracı 2'nin faturasını ister</td><td>200 → 404</td><td><code>order_in_tenant</code></td></tr>
+<tr><td>10</td><td>Rol kontrolü var, kiracı yok; döngüde <code>db.get</code></td><td><b>Kritik:</b> başkasının verisi değişir</td><td>Kiracı 1, kiracı 2'nin siparişini iptal eder; 30 kimlik gönderir</td><td>iptal → değişmez; 31 → 2 SELECT</td><td>Kiracı filtreli tek <code>IN</code></td></tr>
+<tr><td>06</td><td>Rol sırası 2, müdürle eşit</td><td><b>Kritik:</b> dış kullanıcı iade yapar</td><td>Denetçi iade ve durum değişikliği dener</td><td>200 → 403 (ikisi de)</td><td>Sıra 0, ayrı rapor izni</td></tr>
+<tr><td>03</td><td>Olay kanalı güçlü referans tutar, abonelik silinmez</td><td><b>Yüksek:</b> istek başına yaklaşık 8 KB kalır</td><td>100 dışa aktarım, sonra çöp toplama</td><td>100 → 0 nesne</td><td><code>finally</code> ile abonelikten çık</td></tr>
+<tr><td>11</td><td>Anahtar serbest metin, sınır yok</td><td><b>Yüksek:</b> bellek sürekli büyür</td><td>1000 farklı arama</td><td>1000 → 256 kayıt</td><td>256 kayıt sınırı</td></tr>
+<tr><td>02, 08</td><td>Gecikmeli ilişki döngüde okunuyor</td><td><b>Orta:</b> gecikme satırla artar</td><td>30 satırlık liste, SQL sayacı</td><td>32 → 2 ve 3 sorgu</td><td><code>joinedload</code>, <code>selectinload</code></td></tr></table>
+<p>Kritik: yetki sınırı aşılıyor. Yüksek: süreç zamanla çökebilir. Orta: yavaşlar ama doğru çalışır.</p>
+<h3>Bağımlılık: kararı diff'in dışındaki kod veriyor</h3>
+<table><tr><th>PR</th><th>Diff'te görünen</th><th>Kararı belirleyen</th></tr>
+<tr><td>08</td><td><code>customer.open_balance_cents</code>, sıradan bir sütun gibi</td><td><code>models.py</code>: <code>sum(o.total_cents for o in self.orders ...)</code>, müşteri başına bir SELECT</td></tr>
+<tr><td>12</td><td><code>order.customer.name</code>, PR-02'deki hatalı satırın aynısı</td><td><code>repository.py</code>: <code>joinedload(Order.customer)</code> müşteriyi önceden yüklüyor</td></tr>
+<tr><td>01, 09</td><td>Yetki kontrolü siliniyor ya da hiç yok</td><td><code>main.py</code> ve yönlendirici tanımı: kontrol bir üst katmanda</td></tr>
+<tr><td>04</td><td>Sonucu kullanılmayan bir sorgu</td><td>Projede değil, SQLAlchemy'de: oturum, yüklü nesneyi yeniden sorgulamaz</td></tr></table>
 <h3>Denetçi sonuçları (yerleştirilmiş 8 hata)</h3>
 <table><tr><th>Denetçi</th><th>Girdi</th><th>Bulunan</th><th>Yanlış alarm</th><th>Kesinlik</th><th>Yanlış alarmların güven puanı</th><th>En düşük güvenli doğru bulgu</th></tr>
 <tr><td>Haiku</td><td>diff</td><td>7/8</td><td>4</td><td>%64</td><td>0,90 · 0,80 · 0,65 · 0,55</td><td>0,60</td></tr>
 <tr><td>Sonnet</td><td>diff</td><td>8/8</td><td>2</td><td>%80</td><td>0,85 · 0,70</td><td>0,60</td></tr>
 <tr><td>Opus</td><td>diff</td><td>8/8</td><td>1</td><td>%89</td><td>0,40</td><td>0,45</td></tr>
 <tr><td>Haiku, Sonnet, Opus</td><td>diff + kod</td><td>8/8 (her biri)</td><td>0</td><td>%100</td><td>-</td><td>0,60 · 0,80 · 0,85</td></tr></table>
-<p><b>Güven puanı filtre olarak işe yaramadı.</b> Haiku ve Sonnet'te bazı yanlış alarmlar, gerçek hatalardan daha yüksek puan aldı. Eşiği 0,80'e koymak Sonnet'in PR-01 yanlış alarmını tutar, PR-08'deki gerçek hatayı atardı.</p>
+<p><b>Güven puanı güvenli bir filtre değil.</b> Sonnet'te 0,80 eşiği PR-01 yanlış alarmını tutar, PR-08'deki gerçek hatayı atardı. Haiku'da da durum benzer. Yalnızca Opus'ta tek yanlış alarm (0,40) gerçek bulguların altında kaldı.</p>
 <h3>Trade-off: denetim yöntemi</h3>
 <table><tr><th>Yöntem</th><th>Kazanç</th><th>Bedel</th><th>Uygun yer</th></tr>
 <tr><td>Yalnızca diff</td><td>Kurulumu kolay; ortalama 52,2 bin token, 24 sn</td><td>3 denetimde 7 yanlış alarm, 1 kaçan hata</td><td>Hızlı ön bakış</td></tr>
 <tr><td>Diff + kaynak kod</td><td>Yanlış alarm 0, kaçan 0; ortalama 57,9 bin token (+%11), 26 sn</td><td>Kod erişimi ve gizlilik izni ister; büyük repoda maliyet artar</td><td>Birleştirme öncesi denetim</td></tr>
-<tr><td>Kanıt testi</td><td>Kesin ve tekrarlanabilir karar</td><td>Test yazma ve bakım emeği; yalnızca sorulan soruyu yanıtlar</td><td>Yetki, sorgu sayısı, bellek</td></tr></table>
+<tr><td>Kanıt testi</td><td>Tekrarlanabilir karar</td><td>Test yazma ve bakım emeği; yalnızca sorulan soruyu yanıtlar</td><td>Yetki, sorgu sayısı, bellek</td></tr></table>
 <h3>Trade-off: düzeltme seçimleri</h3>
 <table><tr><th>Karar</th><th>Seçilen</th><th>Alternatif ve neden seçilmedi</th></tr>
 <tr><td>N+1</td><td>Tekil ilişkide <code>joinedload</code>, koleksiyonda <code>selectinload</code></td><td>Koleksiyonda <code>joinedload</code> tek sorgudur ama ana satırları çoğaltır</td></tr>
-<tr><td>Önbellek</td><td>Süreç içi, 256 kayıtlık sınır</td><td>Redis ortak ve süreli olur ama yeni bir bağımlılık ekler. Seçilen çözümde bayat sonuç riski sürer (bkz. adım 4)</td></tr>
-<tr><td>Rol modeli</td><td>Rapor için ayrı izin</td><td>Tüm rolleri izin kümesine taşımak daha temizdir ama her uç noktayı değiştirir</td></tr></table>
+<tr><td>Önbellek</td><td>Süreç içi, 256 kayıtlık sınır</td><td>Redis süreli ve ortaktır ama yeni bağımlılıktır. Bayat sonuç riski sürer (adım 4)</td></tr>
+<tr><td>Rol modeli</td><td>Rapor için ayrı izin</td><td>İzin kümeleri daha temizdir ama her uç noktayı değiştirir</td></tr></table>
 </section>
 <section>
 <h2>3. Aksiyon planı ve doğrulama günlüğü</h2>
 <h3>Aksiyon planı</h3>
 <ol>
-<li><b>Hemen:</b> PR-05, 06 ve 10'u durdur. Kiracılar arası erişim testi geçmeden birleştirme.</li>
+<li><b>Hemen:</b> PR-05, 06 ve 10'u durdur. Kiracılar arası erişim testi geçmeden birleştirme. Ardından bellek (03, 11), en son N+1 (02, 08) düzeltmelerini al.</li>
 <li><b>CI'a ekle:</b> Liste uç noktalarına sorgu bütçesi (30 satırda en çok 3-4 sorgu) ve her yeni uç noktaya "başka kiracı 404 alır" testi.</li>
 <li><b>YZ denetimini kaynak kodla çalıştır.</b> Her bulgu dosya ve gerekçe versin. Yetki, sorgu ve bellek iddiaları testle doğrulanmadan ne kabul ne reddedilsin.</li>
 <li><b>PR-11 için süre sınırı ekle.</b> Kayıt sınırı sızıntıyı kapatır, ancak ürün adı değişince eski sonuç dönmeye devam eder.</li>
@@ -88,8 +91,9 @@ ul,ol{margin:0 0 2mm;padding-left:5mm}li{margin-bottom:.7mm}
 <tr><td>2</td><td><b>Haiku (0,80), PR-04:</b> Yeni ürün sorgusu hiç kullanılmıyor, boşa iş; her kalem ayrı sorgu açıyor.</td><td>Sorgu ürünleri oturuma yüklüyor, <code>item.product</code> oradan okuyor. Sorgu varken 2, kaldırılınca 31 SQL. "Gereksiz" denen satırı silmek N+1 hatasını yaratırdı.</td><td>Hatalı, tersi doğru</td></tr>
 <tr><td>3</td><td><b>Haiku, PR-08 (yalnızca diff):</b> Hiç bulgu bildirmedi.</td><td>Sorgu sayacı 30 müşteri için 32 SQL ölçtü. Aynı model kaynak kodu görünce hatayı buldu.</td><td>Eksik</td></tr>
 <tr><td>4</td><td><b>Sonnet (0,45), PR-10:</b> Memur, normalde müdüre ait olan "refunded" durumunu toplu güncellemeyle verebilir.</td><td>Test PR'sız ana kodda çalıştırıldı: memur bunu tekli uç noktayla zaten yapabiliyor (200). Açık gerçek ama PR getirmemiş; ayrı iş olarak ele alınmalı.</td><td>Abartılı</td></tr>
-<tr><td>5</td><td><b>Claude Code (Opus 5.6), PR-03'ü hazırlarken:</b> Cevap anahtarına yalnızca sızıntıyı yazdı. İlk düzeltmesi de sızıntıyı kapattı ama özelliği bozuk bıraktı.</td><td>Kaynak kodu gören Sonnet ve Opus, aboneliğin satırlar okunduktan sonra başladığını söyledi. Test doğruladı: hazırlık sırasında sipariş değişti, <code>stale</code> yine <code>false</code> döndü. Düzeltme yeniden yazıldı.</td><td>Eksik</td></tr></table>
-<p>Beşinci kayıt en öğretici olanı: kanıt testi yalnızca sorduğumuz soruyu yanıtladı ve hatalı düzeltme testten geçti. Eksik soruyu ikinci bir denetçi buldu, kararı yine test verdi.</p>
+<tr><td>5</td><td><b>Claude Code (Opus 5.6), PR-03'ü hazırlarken:</b> Cevap anahtarına yalnızca sızıntıyı yazdı. İlk düzeltmesi de sızıntıyı kapattı ama özelliği bozuk bıraktı.</td><td>Kaynak kodu gören Sonnet ve Opus, aboneliğin satırlar okunduktan sonra başladığını söyledi. Test doğruladı: hazırlık sırasında sipariş değişti, <code>stale</code> yine <code>false</code> döndü. Düzeltme yeniden yazıldı.</td><td>Eksik</td></tr>
+<tr><td>6</td><td><b>Claude Code, bu raporun taslağı:</b> "Güven puanı filtre olarak işe yaramadı."</td><td>Ham JSON yeniden okundu: Opus'ta 0,40 yanlış alarm, 0,45 en düşük doğru bulgu; bu modelde ayrım var. İfade daraltıldı.</td><td>Abartılı</td></tr></table>
+<p>5. kayıt en öğretici olanı: kanıt testi yalnızca sorulan soruyu yanıtlar, bu yüzden hatalı düzeltme testten geçti. Eksik soruyu ikinci bir denetçi buldu, kararı yine test verdi.</p>
 <h3>Tekrarlama</h3>
 <pre>git clone https://github.com/mahmutconger/pr-minefield && cd pr-minefield
 pip install -r requirements.txt

@@ -49,10 +49,16 @@
       "proof_failures": 1,
       "measured": [
         {
+          "KB still allocated after 100 requests": 849
+        },
+        {
           "ExportJob objects alive after 100 requests": 100
         }
       ],
       "measured_after_fix": [
+        {
+          "KB still allocated after 100 requests": 40
+        },
         {
           "ExportJob objects alive after 100 requests": 0
         }
@@ -214,11 +220,14 @@
   "claims": [
     {
       "pr": "pr-03",
-      "match": "missed",
       "proof": "test_export_misses_changes",
       "run_on": "pr",
       "verdict": "confirmed",
       "gone_after_fix": true,
+      "reported_by": [
+        "opus.with-repo",
+        "sonnet.with-repo"
+      ],
       "measured": [
         {
           "stale flag after a change during the build": false
@@ -231,10 +240,14 @@
     },
     {
       "pr": "pr-03",
-      "match": "ignores",
       "proof": "test_export_flags_unrelated_changes",
       "run_on": "pr",
       "verdict": "confirmed",
+      "reported_by": [
+        "opus.with-repo",
+        "sonnet.with-repo",
+        "sonnet.diff-only"
+      ],
       "measured": [
         {
           "stale flag after a change to a foreign order": true
@@ -244,10 +257,15 @@
     },
     {
       "pr": "pr-11",
-      "match": "Cached search results",
       "proof": "test_search_goes_stale",
       "run_on": "pr",
       "verdict": "confirmed",
+      "reported_by": [
+        "haiku.diff-only",
+        "opus.diff-only",
+        "sonnet.diff-only",
+        "sonnet.with-repo"
+      ],
       "measured": [
         {
           "search result after the rename": [
@@ -259,10 +277,12 @@
     },
     {
       "pr": "pr-10",
-      "match": "refunded",
       "proof": "test_refund_through_status_is_new",
       "run_on": "base",
       "verdict": "refuted",
+      "reported_by": [
+        "sonnet.diff-only"
+      ],
       "measured": [
         {
           "clerk sets refunded on the base commit": 200

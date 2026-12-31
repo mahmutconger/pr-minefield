@@ -17,10 +17,11 @@ with the source code next to them. There are eight planted defects.
 | Opus | diffs only | 8/8 | 1 |
 | Haiku, Sonnet, Opus | diffs + source | 8/8 each | 0 each |
 
-- **Missing context caused the errors.** All seven false alarms came from
-  reviews that could not see the rest of the code.
-- **Confidence did not separate right from wrong.** One false alarm was reported
-  at 0.90, one real memory leak at 0.45.
+- **Source code removed the errors.** All seven false alarms and the one miss came
+  from reviews that saw only the diffs.
+- **Confidence was no safe filter.** Haiku and Sonnet gave some false alarms a
+  higher score than some real defects. For Opus, its one false alarm (0.40) did
+  score below all its real findings, the lowest at 0.45.
 - **Tests stayed green.** The project's own test suite passes on all twelve PRs.
 
 This is one run per cell on a small app, so read it as an example and not as a
@@ -45,8 +46,9 @@ python tools/pack.py /tmp/review --with-repo
 
 Give your tool the files in `/tmp/review`, save its JSON answer, then run
 `python tools/score.py answer.json`. The answer format is in
-[reviewers/prompt.md](reviewers/prompt.md). Findings in the category `other` that
-nobody reported before are listed as open: check those by hand.
+[reviewers/prompt.md](reviewers/prompt.md). Findings in the category `other`
+are listed as open: check those by hand. Read the false alarms too. A real defect
+that we did not plant, reported in a measured category, is counted as one.
 
 ## The pull requests
 
